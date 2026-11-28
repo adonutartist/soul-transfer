@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" uid="uid://ciky4gfhbivce" path="res://assets/Sprites&Tiles/atlas-props-old prison.png" id="4_ht580"]
 [ext_resource type="Texture2D" uid="uid://d2forb4dfybya" path="res://assets/Sprites&Tiles/Prison Gate-with wall-18 frames-no-background.png" id="5_skkvx"]
 [ext_resource type="Texture2D" uid="uid://b87drsx7wlb6s" path="res://assets/Sprites&Tiles/Demons.png" id="6_fpbbi"]
+[ext_resource type="PackedScene" uid="uid://7lqqkosx8um1" path="res://effects/AtmosphereFX.tscn" id="8_ht580"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_eo1la"]
 texture = ExtResource("1_yltc6")
@@ -3761,3 +3762,12 @@ collision_mask = 5
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ShopCollision" unique_id=1243669707]
 position = Vector2(3, 27)
 shape = SubResource("CircleShape2D_skkvx")
+
+[node name="AtmosphereFX" parent="." unique_id=328065046 instance=ExtResource("8_ht580")]
+rays_enabled = false
+fog_enabled = false
+lights_enabled = false
+dust_color = Color(1, 0.9490196, 0.8, 0.03137255)
+feather_color = Color(0.5019608, 0.45882353, 0.4392157, 0.08627451)
+fog_color = Color(0.9490196, 0.9607843, 1, 0.37254903)
+fog_density = 0.1

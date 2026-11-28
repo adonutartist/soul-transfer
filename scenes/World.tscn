@@ -16,7 +16,7 @@ glow_hdr_threshold = 2.0
 glow_hdr_luminance_cap = 3.82
 adjustment_brightness = 0.8
 
-[node name="World" type="Node2D" unique_id=2033759001]
+[node name="World" type="Node2D" unique_id=2033759001 groups=["world"]]
 script = ExtResource("1_7g83o")
 darkness = 0.46
 

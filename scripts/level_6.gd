@@ -9,6 +9,8 @@ signal dialogue_choice_made(choice: String)
 @onready var final_figure: Sprite2D = $FinalFigure
 @onready var gate_sprite: AnimatedSprite2D = $Map/Sprite2D
 
+const BOSS_BULLET := preload("res://scenes/BossBullet.tscn")
+
 var remaining_enemies := 0
 var door_opening := false
 var door_unlocked := false
@@ -483,6 +485,10 @@ func _play_final_figure_transformation() -> void:
 	final_figure.scale = final_figure_original_scale
 	final_figure.global_position = transformation_position
 	final_figure.visible = true
+	var player := get_tree().get_first_node_in_group("player") as Node2D
+	if player != null and "transitioning" in player:
+		player.transitioning = false
+	await _play_final_figure_fireball_attack(player)
 
 func _on_dialogue_choice_pressed(choice: String) -> void:
 	dialogue_choice_made.emit(choice)
@@ -562,3 +568,44 @@ func _type_dialogue_text(label: RichTextLabel, full_text: String, duration: floa
 	typing_tween.tween_property(label, "visible_characters", character_count, duration)
 	await typing_tween.finished
 	label.visible_characters = -1
+
+func _play_final_figure_fireball_attack(player: Node2D) -> void:
+	if player == null:
+		return
+	await get_tree().create_timer(0.8).timeout
+	while is_instance_valid(player) \
+	and is_instance_valid(final_figure) \
+	and final_figure.visible:
+		await _bullet_fan(player, 11, 100.0, 200.0)
+		await get_tree().create_timer(1.0).timeout
+		var count := 18
+		for i in range(count):
+			var angle := TAU * float(i) / float(count)
+			_spawn_boss_bullet(
+				Vector2.from_angle(angle),
+				190.0
+			)
+		await get_tree().create_timer(1.5).timeout
+
+func _bullet_fan(player: Node2D, count: int, spread_degrees: float, speed: float) -> void:
+	if not is_instance_valid(player):
+		return
+	var direction := (player.global_position - final_figure.global_position).normalized()
+	if direction == Vector2.ZERO:
+		direction = Vector2.DOWN
+	var base_angle := direction.angle()
+	var spread := deg_to_rad(spread_degrees)
+	for i in range(count):
+		var fraction := float(i) / float(count - 1)
+		var angle := base_angle + lerpf(-spread * 0.5, spread * 0.5, fraction)
+		_spawn_boss_bullet(Vector2.from_angle(angle), speed)
+
+func _spawn_boss_bullet(direction: Vector2, speed: float) -> void:
+	var bullet := BOSS_BULLET.instantiate() as Area2D
+	if bullet == null:
+		return
+	add_child(bullet)
+	bullet.global_position = (final_figure.global_position + direction.normalized() * 50.0)
+	bullet.speed = speed
+	bullet.launch(direction)
+	bullet.rotation = direction.angle()

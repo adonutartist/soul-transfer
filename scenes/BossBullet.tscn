@@ -1,0 +1,24 @@
+[gd_scene format=3 uid="uid://c01nbv00gccmp"]
+
+[ext_resource type="Script" uid="uid://gsadkvpvyivv" path="res://scripts/boss_bullet.gd" id="1_hn2tg"]
+[ext_resource type="Texture2D" uid="uid://bqcwugb2qs6tx" path="res://assets/Sprites&Tiles/Bullet.png" id="2_4mn7d"]
+[ext_resource type="Shader" uid="uid://yemlos8mqjaw" path="res://materials/Fireball.gdshader" id="2_rji73"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_1lgw5"]
+shader = ExtResource("2_rji73")
+shader_parameter/tint = Color(1, 1, 1, 1)
+shader_parameter/brightness = 20.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_txj4k"]
+radius = 8.0
+
+[node name="BossBullet" type="Area2D" unique_id=263745187]
+collision_layer = 0
+script = ExtResource("1_hn2tg")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=105346291]
+material = SubResource("ShaderMaterial_1lgw5")
+texture = ExtResource("2_4mn7d")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=816134840]
+shape = SubResource("CircleShape2D_txj4k")
