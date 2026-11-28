@@ -3,9 +3,30 @@
 [ext_resource type="Script" uid="uid://3blyi71uql88" path="res://scripts/player.gd" id="1_3li8b"]
 [ext_resource type="Texture2D" uid="uid://dkueth8nen7rt" path="res://assets/Sprites&Tiles/Soulless Shadow.png" id="2_70d11"]
 [ext_resource type="Texture2D" uid="uid://l83yai5eupvg" path="res://assets/Sprites&Tiles/(V2) Down Idle (F).png" id="2_mdl7e"]
+[ext_resource type="Texture2D" uid="uid://dtdcw4l5lhrk4" path="res://assets/Sprites&Tiles/Death Anim Left short.png" id="3_cw2d6"]
 [ext_resource type="Texture2D" uid="uid://dwkn3ciopbnva" path="res://assets/Sprites&Tiles/(V2) Run - Down Left (F).png" id="3_qu4a1"]
 [ext_resource type="Script" uid="uid://xbse0cnx5dc7" path="res://scripts/warp_area.gd" id="4_qu4a1"]
 [ext_resource type="Texture2D" uid="uid://bkjqi4xpyikhv" path="res://assets/Sprites&Tiles/Square_0.png" id="5_qu4a1"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gv3ic"]
+atlas = ExtResource("3_cw2d6")
+region = Rect2(0, 0, 44, 42)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_b8lor"]
+atlas = ExtResource("3_cw2d6")
+region = Rect2(44, 0, 44, 42)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6e537"]
+atlas = ExtResource("3_cw2d6")
+region = Rect2(88, 0, 44, 42)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_p07f3"]
+atlas = ExtResource("3_cw2d6")
+region = Rect2(132, 0, 44, 42)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_viqgg"]
+atlas = ExtResource("3_cw2d6")
+region = Rect2(176, 0, 44, 42)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_70d11"]
 atlas = ExtResource("2_mdl7e")
@@ -69,6 +90,26 @@ region = Rect2(252, 0, 28, 32)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_5q5h1"]
 animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gv3ic")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_b8lor")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6e537")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_p07f3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_viqgg")
+}],
+"loop": 0,
+"name": &"death",
+"speed": 8.0
+}, {
 "frames": [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_70d11")
@@ -157,7 +198,9 @@ texture = ExtResource("2_70d11")
 self_modulate = Color(1.0025334, 1.0025334, 1.0025334, 1)
 light_mask = 2
 sprite_frames = SubResource("SpriteFrames_5q5h1")
-animation = &"idle"
+animation = &"death"
+frame = 4
+frame_progress = 1.0
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1731395525]
 zoom = Vector2(2, 2)

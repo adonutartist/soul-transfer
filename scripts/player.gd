@@ -27,9 +27,11 @@ var last_move_direction := Vector2.LEFT
 var transfer_active := false
 var transitioning: bool = false
 var forced_warp_excluded_body: EnemyAI = null
+var base_player_dead := false
 
 func _ready():
 	add_to_group("player")
+	add_to_group("base_player")
 	sprite.play("idle")
 	camera.zoom = normal_zoom
 	setup_possession_light()
@@ -58,6 +60,9 @@ func _physics_process(delta):
 		_update_warp_targets()
 		if is_instance_valid(possession_hud):
 			possession_hud.set_warp_progress(warp_area.warp_timer, warp_area.warp_duration)
+	if base_player_dead:
+		velocity = Vector2.ZERO
+		return
 	if possessing and is_instance_valid(controlled_body):
 		if controlled_body.reversing_death or controlled_body.attacking:
 			controlled_body.velocity = Vector2.ZERO
@@ -184,6 +189,7 @@ func possess_mage(mage):
 		previous_body.on_released()
 		previous_body.attacking = false
 		previous_body.queue_free()
+	base_player_dead = false
 	possessing = true
 	controlled_body = mage
 	if mage is EnemyAI:
@@ -218,6 +224,7 @@ func _on_body_selected():
 func _on_controlled_body_died(body: EnemyAI) -> void:
 	if controlled_body != body:
 		return
+	base_player_dead = false
 	forced_warp_excluded_body = body
 	body.delete_after_death_animation = true
 	var death_position := body.global_position
@@ -274,6 +281,7 @@ func _update_warp_targets() -> void:
 
 func end_possession_for_level_transition() -> void:
 	transfer_active = false
+	base_player_dead = false
 	is_dashing = false
 	dash_timer = 0.0
 	velocity = Vector2.ZERO
@@ -285,7 +293,12 @@ func end_possession_for_level_transition() -> void:
 	controlled_body = null
 	current_move_speed = speed
 	current_dash_distance = dash_distance
+	base_player_dead = false
 	sprite.visible = true
+	sprite.stop()
+	sprite.animation = "idle"
+	sprite.frame = 0
+	sprite.play("idle")
 	$Shadow.visible = true
 	$CollisionShape2D.set_deferred("disabled", false)
 	camera.zoom = normal_zoom
@@ -315,3 +328,28 @@ func set_possessed_collision(body: EnemyAI, enabled: bool) -> void:
 			var detector := enemy.get_node_or_null("PlayerDetector") as Area2D
 			if detector:
 				detector.set_collision_mask_value(3, false)
+
+func take_damage(_amount: float = 1.0, _source: Node = null) -> void:
+	if possessing or base_player_dead:
+		return
+	base_player_dead = true
+	_die_as_base_player()
+
+func _die_as_base_player() -> void:
+	velocity = Vector2.ZERO
+	is_dashing = false
+	dash_timer = 0.0
+	transfer_active = false
+	warp_area.hide_warp()
+	$CollisionShape2D.set_deferred("disabled", true)
+	sprite.visible = true
+	$Shadow.visible = false
+	sprite.play("death")
+	await sprite.animation_finished
+	if not is_inside_tree():
+		return
+	transfer_active = true
+	warp_area.global_position = global_position
+	warp_area.show_warp()
+	var tween := create_tween().set_ignore_time_scale(true)
+	tween.tween_property(camera, "zoom", warp_zoom, 0.35)

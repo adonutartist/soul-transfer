@@ -6,8 +6,8 @@
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_1lgw5"]
 shader = ExtResource("2_rji73")
-shader_parameter/tint = Color(1, 1, 1, 1)
-shader_parameter/brightness = 20.0
+shader_parameter/tint = Color(1, 0.4, 0.18039216, 0.4509804)
+shader_parameter/brightness = 5.0
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_txj4k"]
 radius = 8.0

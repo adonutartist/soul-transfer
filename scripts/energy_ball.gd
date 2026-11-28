@@ -36,6 +36,11 @@ func _on_body_entered(body: Node2D) -> void:
 		return
 	if body.name == "Background" or body.name == "Ground" or body.name == "GroundWall":
 		return
+	if body.is_in_group("base_player"):
+		if not owner_was_possessed:
+			body.take_damage(direct_damage, self)
+		_impact()
+		return
 	if body.is_in_group("player"):
 		_impact()
 		return
@@ -159,6 +164,10 @@ func _apply_lightning_damage(spawn_position: Vector2) -> void:
 	await get_tree().physics_frame
 	for body in hit_area.get_overlapping_bodies():
 		if not is_instance_valid(body):
+			continue
+		if body.is_in_group("base_player"):
+			if not owner_was_possessed:
+				body.take_damage(lightning_damage, self)
 			continue
 		if body is not EnemyAI or body.is_dead:
 			continue

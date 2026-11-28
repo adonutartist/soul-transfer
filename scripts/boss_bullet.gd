@@ -11,7 +11,6 @@ var active := true
 
 func _ready() -> void:
 	body_entered.connect(_on_body_entered)
-	_apply_emission_shader()
 	get_tree().create_timer(lifetime).timeout.connect(queue_free)
 
 func _physics_process(delta: float) -> void:
@@ -28,6 +27,8 @@ func _on_body_entered(body: Node2D) -> void:
 		return
 	if not body.is_in_group("player"):
 		return
+	if body.is_in_group("base_player"):
+		body.take_damage(9999999.0, self)
 	active = false
 	set_physics_process(false)
 	monitoring = false
@@ -35,22 +36,3 @@ func _on_body_entered(body: Node2D) -> void:
 	#if world != null and world.has_method("reset_current_level"):
 		#world.reset_current_level()
 	queue_free()
-
-func _apply_emission_shader() -> void:
-	var shader := Shader.new()
-	shader.code = """
-	shader_type canvas_item;
-	uniform float emission_strength = 4.0;
-	void fragment() {
-		vec4 tex = texture(TEXTURE, UV);
-		vec3 bright_color = tex.rgb * COLOR.rgb * emission_strength;
-		COLOR = vec4(bright_color, tex.a * COLOR.a);
-	}
-	"""
-	var material := ShaderMaterial.new()
-	material.shader = shader
-	material.set_shader_parameter(
-		"emission_strength",
-		emission_strength
-	)
-	sprite.material = material

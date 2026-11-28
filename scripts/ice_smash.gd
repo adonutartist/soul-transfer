@@ -90,6 +90,14 @@ func _check_end() -> void:
 func _on_body(body: Node2D) -> void:
 	if not is_instance_valid(body):
 		return
+	if body.is_in_group("base_player"):
+		if not affect_all_factions and owner_was_possessed:
+			return
+		if _hit.has(body):
+			return
+		_hit[body] = true
+		body.take_damage(base_damage, self)
+		return
 	if body is not EnemyAI:
 		return
 	var target := body as EnemyAI

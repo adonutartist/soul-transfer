@@ -28,6 +28,11 @@ func _on_body_entered(body: Node2D) -> void:
 		return
 	if body.name == "Background" or body.name == "Ground" or body.name == "GroundWall":
 		return
+	if body.is_in_group("base_player"):
+		if not owner_was_possessed:
+			body.take_damage(damage, self)
+		_impact()
+		return
 	if body is EnemyAI:
 		if body.is_dead:
 			return
