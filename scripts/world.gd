@@ -35,6 +35,8 @@ var sfx_slider: HSlider
 var quit_confirmed := false
 var pause_menu_open := false
 var pause_canvas: CanvasLayer
+var pause_title: Label
+var level_6_pause_mode := false
 
 func _ready() -> void:
 	fade.color = Color.BLACK
@@ -232,13 +234,13 @@ func _create_pause_menu() -> void:
 	content.offset_bottom = -24
 	content.add_theme_constant_override("separation", 12)
 	pause_panel.add_child(content)
-	var title := Label.new()
-	title.text = "PAUSED"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.custom_minimum_size = Vector2(0, 38)
-	title.add_theme_font_size_override("font_size", 22)
-	title.add_theme_color_override("font_color", Color(0.92, 0.88, 1.0))
-	content.add_child(title)
+	pause_title = Label.new()
+	pause_title.text = "PAUSED"
+	pause_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	pause_title.custom_minimum_size = Vector2(0, 38)
+	pause_title.add_theme_font_size_override("font_size", 22)
+	pause_title.add_theme_color_override("font_color", Color(0.92, 0.88, 1.0))
+	content.add_child(pause_title)
 	resume_button = _create_pause_button("RESUME")
 	resume_button.pressed.connect(_resume_game)
 	content.add_child(resume_button)
@@ -315,12 +317,32 @@ func _create_pause_slider(parent: VBoxContainer, slider_title: String) -> HSlide
 	slider.value_changed.connect(func(value: float) -> void: value_label.text = str(int(value)) + "%")
 	return slider
 
+func _is_level_6_pause_mode() -> bool:
+	if not is_instance_valid(current_level):
+		return false
+	if current_level.scene_file_path != "res://scenes/Level_6.tscn":
+		return false
+	var gate_unlocked: bool = current_level.get("door_unlocked") == true
+	var shopkeeper := current_level.get_node_or_null("Shopkeeper") as CanvasItem
+	var shopkeeper_arrived: bool = shopkeeper != null and shopkeeper.visible
+	return gate_unlocked or shopkeeper_arrived
+
 func _open_pause_menu() -> void:
 	if transition_in_progress:
 		return
 	pause_menu_open = true
 	quit_confirmed = false
-	quit_button.text = "QUIT TO MENU"
+	level_6_pause_mode = _is_level_6_pause_mode()
+	if level_6_pause_mode:
+		pause_title.text = "DIEEE"
+		quit_button.text = "RESTART"
+		quit_button.add_theme_color_override("font_color", Color("#ff3030"))
+		quit_button.add_theme_color_override("font_hover_color", Color("#ff7777"))
+	else:
+		pause_title.text = "PAUSED"
+		quit_button.text = "QUIT TO MENU"
+		quit_button.add_theme_color_override("font_color", Color(0.95, 0.91, 1.0))
+		quit_button.add_theme_color_override("font_hover_color", Color(0.92, 0.88, 1.0))
 	quit_button.custom_minimum_size.y = 48
 	_update_pause_panel_size()
 	pause_canvas.visible = true
@@ -333,6 +355,10 @@ func _resume_game() -> void:
 	get_tree().paused = false
 
 func _on_pause_quit_pressed() -> void:
+	if level_6_pause_mode:
+		_resume_game()
+		reset_current_level()
+		return
 	if not quit_confirmed:
 		quit_confirmed = true
 		quit_button.text = "ARE YOU SURE?\nYOU WILL LOOSE ALL YOUR PROGRESS"

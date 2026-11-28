@@ -9,8 +9,12 @@ extends Area2D
 var direction: Vector2 = Vector2.DOWN
 var active := true
 
+const BOSS_BULLET_DAMAGE: float = 9999999.0
+
 func _ready() -> void:
 	body_entered.connect(_on_body_entered)
+	set_collision_mask_value(1, true)
+	set_collision_mask_value(3, true)
 	get_tree().create_timer(lifetime).timeout.connect(queue_free)
 
 func _physics_process(delta: float) -> void:
@@ -28,11 +32,12 @@ func _on_body_entered(body: Node2D) -> void:
 	if not body.is_in_group("player"):
 		return
 	if body.is_in_group("base_player"):
-		body.take_damage(9999999.0, self)
+		body.take_damage(BOSS_BULLET_DAMAGE, self)
+	elif body is EnemyAI and body.is_possessed:
+		body.take_damage(BOSS_BULLET_DAMAGE, self)
+	else:
+		return
 	active = false
 	set_physics_process(false)
 	monitoring = false
-	var world := get_tree().get_first_node_in_group("world")
-	#if world != null and world.has_method("reset_current_level"):
-		#world.reset_current_level()
 	queue_free()

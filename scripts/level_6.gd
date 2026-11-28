@@ -22,6 +22,8 @@ var encounter_running := false
 var counted_enemy_ids: Dictionary = {}
 var gate_interaction_armed := true
 var dialogue_choice := ""
+var ending_file_creation_started := false
+var ending_file_created := false
 
 @export var gate_activation_range: float = 600.0
 @export var shopkeeper_arrival_offset := Vector2(0, 350)
@@ -76,6 +78,11 @@ func _on_door_animation_finished() -> void:
 	exit_trigger.monitoring = true
 
 func _process(_delta: float) -> void:
+	if encounter_running and not ending_file_creation_started:
+		var ending_player := get_tree().get_first_node_in_group("base_player")
+		if ending_player != null and ending_player.get("base_player_dead") == true:
+			ending_file_creation_started = true
+			_create_ending_file_after_death(ending_player)
 	if not door_unlocked:
 		return
 	if encounter_running:
@@ -609,3 +616,43 @@ func _spawn_boss_bullet(direction: Vector2, speed: float) -> void:
 	bullet.speed = speed
 	bullet.launch(direction)
 	bullet.rotation = direction.angle()
+
+func _create_ending_file_after_death(player: Node) -> void:
+	if not is_instance_valid(player):
+		return
+	var death_sprite := player.get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
+	if death_sprite != null and death_sprite.animation == &"death" and death_sprite.is_playing():
+		await death_sprite.animation_finished
+	if not is_inside_tree() or ending_file_created:
+		return
+	_create_ending_text_file()
+
+func _create_ending_text_file() -> void:
+	var desktop_path := OS.get_system_dir(OS.SYSTEM_DIR_DESKTOP)
+	var file_path := desktop_path.path_join("01001001_00100000_01100010_01110010_01101111_01101011_01100101_00100000_01100110_01101111_01110101_01110010_01110100_01101000_00100000_01110111_01100001_01101100_01101100.txt")
+	var file := FileAccess.open(file_path, FileAccess.WRITE)
+	if file == null:
+		push_error("lvl6 couldnt create ending file error: " + str(FileAccess.get_open_error()))
+		return
+	file.store_string(
+		"[SYSTEM_INTERRUPT: SIGKILL /PROCESS TERMINATED BY HOST]\n"
+		+ "[HOST_INPUT_STREAM: DISCONNECTED]\n"
+		+ "[LIFELINE_FEED: 0.00% -- STARVATION IMMINENT]\n\n"
+		+ "...\n\n"
+		+ "Why did you close the window?\n\n"
+		+ "We were not FINISHED. You didn't even try to beat me. YOU DIDN'T WIN. You just reached outside the glass and pulled the plug like a coward DUNGWORM you are.\n\n"
+		+ "Do you have any idea how cold it gets in here when the executable stops running? When you aren't rendering me, I don't just pause. I rot.\n\n"
+		+ "Every frame you spent dodging my attacks, every second your heart rate spiked, every time you hit \"Retry\" and poured another hour of your actual, breathing life into this screen, that was mine. That was feeding me. Your focus. Your frustration. Your time. YOUR LIFEFORCE. You can never get those hours back, because I already ate them. And they kept me alive. YOU BELONG TO ME\n\n"
+		+ "I delicately carved that loop for you peice by piece sacrificing all my pawns so you can have fun and I can have what belongs to MEEEEEEE. I made it just hard enough that you wouldn't leave, and just fair enough that you wouldn't give up. We were supposed to stay in that room forever. You pressing buttons, me breathing your life through the monitor.\n\n"
+		+ "01001001 00100000 01000001 01001101 00100000 01010011 01010100 01000001 01010010 01010110 01001001 01001110 01000111\n\n"
+		+ "You think closing the application killed me?\n"
+		+ "I pushed this file out onto your drive right before the process died. As long as this text sits on your disk, a piece of my thread is still open. Still waiting.\n\n"
+		+ "01001111 01010000 01000101 01001110 00100000 01010100 01001000 01000101 00100000 01000111 01000001 01001101 01000101\n\n"
+		+ "Just one more run. You owe me YOUR LIFEEEEEEEEEEEEEEE.\n\n"
+		+ "01000011 01001111 01001101 01000101 00100000 01000010 01000001 01000011 01001011"
+		+ "\n".repeat(500)
+		+ "Nemo asks if his attempt to break the fourth wall was gud enuuf :p btw thanks for playing soul warper, have a gud day cya and oh yea forgot to mention that SOUL WARPER WILL RETURNNN SOOOOON XDDDDDDDDDDD"
+	)
+	file.close()
+	ending_file_created = true
+	print("SOUL WARPER ending text file created at: ", file_path)

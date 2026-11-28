@@ -344,7 +344,9 @@ func _die_as_base_player() -> void:
 	$CollisionShape2D.set_deferred("disabled", true)
 	sprite.visible = true
 	$Shadow.visible = false
+	var death_facing := sprite.flip_h
 	sprite.play("death")
+	sprite.flip_h = death_facing
 	await sprite.animation_finished
 	if not is_inside_tree():
 		return
