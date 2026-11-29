@@ -37,6 +37,7 @@ const CLASS_COLORS := {
 	"Rogue": Color(0.45, 0.95, 0.55),
 	"Tank": Color(1.0, 0.65, 0.3)
 }
+const BUTTON_SFX := preload("res://assets/Audio/select_001.ogg")
 
 @onready var souls_label: Label = $MainContainer/Content/Header/SoulsLabel
 @onready var mage_tree: Control = $MainContainer/Content/Body/TreeColumns/MageTree
@@ -60,6 +61,7 @@ var selected_upgrade_id: String = ""
 var upgrade_warning: Label
 
 func _ready() -> void:
+	buy_button.pressed.connect(_play_button_sfx)
 	buy_button.pressed.connect(buy_selected)
 	SoulManager.balance_changed.connect(_on_souls_changed)
 	_configure_layout()
@@ -238,11 +240,7 @@ func _register_upgrade(data: Dictionary) -> void:
 	var id: String = data["id"]
 	upgrade_data[id] = data
 	
-func _create_upgrade_button(
-	data: Dictionary,
-	accent: Color,
-	is_root: bool
-) -> Button:
+func _create_upgrade_button(data: Dictionary, accent: Color, is_root: bool) -> Button:
 	var button := Button.new()
 	var id: String = data["id"]
 	var character_class: String = data["upgrade_class"]
@@ -250,6 +248,7 @@ func _create_upgrade_button(
 	button.custom_minimum_size = (
 		ROOT_SIZE if is_root else Vector2(NODE_WIDTH, NODE_HEIGHT))
 	button.focus_mode = Control.FOCUS_NONE
+	button.pressed.connect(_play_button_sfx)
 	button.pressed.connect(_on_upgrade_pressed.bind(id))
 	_style_upgrade_button(button, accent, false, false)
 	var border_texture: Texture2D
@@ -552,3 +551,8 @@ func _restore_purchased_upgrades() -> void:
 			line.default_color = accent
 	for id in upgrade_buttons.keys():
 		_refresh_upgrade_button(id)
+
+func _play_button_sfx() -> void:
+	var camera := get_viewport().get_camera_2d()
+	if camera != null:
+		AudioManager.play_sfx_2d(BUTTON_SFX, camera.global_position)

@@ -257,7 +257,6 @@ func attack_left(target_position: Vector2 = Vector2.INF):
 		var angle := (TAU / fireball_count) * i
 		fireball.global_position = global_position + Vector2(cos(angle), sin(angle)) * circle_radius
 		fireballs.append(fireball)
-		AudioManager.play_sfx_2d(FIRE_CAST_SFX, global_position)
 		await get_tree().create_timer(0.08).timeout
 		if sequence != attack_sequence or is_dead:
 			return

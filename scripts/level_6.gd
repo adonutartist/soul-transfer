@@ -11,6 +11,8 @@ signal dialogue_choice_made(choice: String)
 
 const BOSS_BULLET := preload("res://scenes/BossBullet.tscn")
 const DOOR_OPEN_SFX := preload("res://assets/Audio/sfx_door_opens.ogg")
+const SELECT_SFX := preload("res://assets/Audio/select_001.ogg")
+const FIRE_CAST_SFX := preload("res://assets/Audio/sfx_mage_fire_cast.ogg")
 
 var remaining_enemies := 0
 var door_opening := false
@@ -504,6 +506,7 @@ func _on_dialogue_choice_pressed(choice: String) -> void:
 
 func _create_dialogue_button(button_text: String) -> Button:
 	var button := Button.new()
+	button.pressed.connect(_play_dialogue_button_sfx)
 	button.text = ""
 	button.name = "DialogueButton"
 	button.clip_contents = false
@@ -587,6 +590,7 @@ func _play_final_figure_fireball_attack(player: Node2D) -> void:
 	and final_figure.visible:
 		await _bullet_fan(player, 11, 100.0, 200.0)
 		await get_tree().create_timer(1.0).timeout
+		AudioManager.play_sfx_2d(FIRE_CAST_SFX, final_figure.global_position)
 		var count := 18
 		for i in range(count):
 			var angle := TAU * float(i) / float(count)
@@ -599,6 +603,7 @@ func _play_final_figure_fireball_attack(player: Node2D) -> void:
 func _bullet_fan(player: Node2D, count: int, spread_degrees: float, speed: float) -> void:
 	if not is_instance_valid(player):
 		return
+	AudioManager.play_sfx_2d(FIRE_CAST_SFX, final_figure.global_position)
 	var direction := (player.global_position - final_figure.global_position).normalized()
 	if direction == Vector2.ZERO:
 		direction = Vector2.DOWN
@@ -658,3 +663,6 @@ func _create_ending_text_file() -> void:
 	file.close()
 	ending_file_created = true
 	print("SOUL WARPER ending text file created at: ", file_path)
+
+func _play_dialogue_button_sfx() -> void:
+	AudioManager.play_sfx_2d(SELECT_SFX, shopkeeper.global_position)

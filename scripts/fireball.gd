@@ -8,6 +8,8 @@ var launched := false
 var impacted := false
 var owner_was_possessed: bool = false
 
+const FIRE_CAST_SFX := preload("res://assets/Audio/sfx_mage_fire_cast.ogg")
+
 func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 	$AnimatedSprite2D.play("fireball")
@@ -43,6 +45,7 @@ func _on_body_entered(body: Node2D) -> void:
 
 func _impact() -> void:
 	impacted = true
+	AudioManager.play_sfx_2d(FIRE_CAST_SFX, global_position)
 	launched = false
 	set_physics_process(false)
 	monitoring = false
