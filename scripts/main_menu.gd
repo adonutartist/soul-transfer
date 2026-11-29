@@ -16,6 +16,7 @@ var transition_fade: ColorRect
 var transitioning := false
 
 func _ready() -> void:
+	AudioManager.play_menu_music()
 	play_button.pressed.connect(_on_play_pressed)
 	quit_button.pressed.connect(_on_quit_pressed)
 	_add_button_border(play_button)

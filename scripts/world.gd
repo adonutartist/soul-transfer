@@ -39,6 +39,7 @@ var pause_title: Label
 var level_6_pause_mode := false
 
 func _ready() -> void:
+	AudioManager.play_game_music()
 	fade.color = Color.BLACK
 	fade.color.a = 1.0
 	fade.show()
@@ -111,6 +112,10 @@ func change_level(next_scene: PackedScene) -> void:
 	if is_instance_valid(current_level):
 		current_level.queue_free()
 	current_level = next_level
+	if current_level.scene_file_path == "res://scenes/Shop.tscn":
+		AudioManager.play_menu_music()
+	else:
+		AudioManager.play_game_music()
 	await get_tree().process_frame
 	await get_tree().create_timer(0.8).timeout
 	var fade_in := create_tween()
@@ -354,12 +359,17 @@ func _open_pause_menu() -> void:
 	music_slider.value = AudioManager.music_volume
 	sfx_slider.value = AudioManager.sfx_volume
 	pause_canvas.visible = true
+	AudioManager.play_menu_music()
 	get_tree().paused = true
 
 func _resume_game() -> void:
 	pause_menu_open = false
 	quit_confirmed = false
 	pause_canvas.visible = false
+	if current_level.scene_file_path == "res://scenes/Shop.tscn":
+		AudioManager.play_menu_music()
+	else:
+		AudioManager.play_game_music()
 	get_tree().paused = false
 
 func _on_pause_quit_pressed() -> void:

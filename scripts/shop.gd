@@ -41,6 +41,10 @@ func _create_skill_tree() -> void:
 	var canvas := CanvasLayer.new()
 	canvas.layer = 0
 	add_child(canvas)
+	var world := get_parent()
+	var custom_cursor := world.get_node_or_null("CustomCursor")
+	if custom_cursor:
+		world.move_child(custom_cursor, world.get_child_count() - 1)
 	skill_tree = SKILL_TREE_SCENE.instantiate() as Control
 	canvas.add_child(skill_tree)
 	_set_skill_tree_light_mask(skill_tree)

@@ -28,11 +28,21 @@ var transfer_active := false
 var transitioning: bool = false
 var forced_warp_excluded_body: EnemyAI = null
 var base_player_dead := false
+var footsteps_player: AudioStreamPlayer2D
+
+const PLAYER_STEPS := preload("res://assets/Audio/sfx_player_steps.ogg")
+const PLAYER_DASH_SFX := preload("res://assets/Audio/sfx_player_dash.ogg")
 
 func _ready():
 	add_to_group("player")
 	add_to_group("base_player")
 	sprite.play("idle")
+	footsteps_player = AudioStreamPlayer2D.new()
+	footsteps_player.stream = PLAYER_STEPS
+	footsteps_player.stream.loop = true
+	footsteps_player.bus = "SFX"
+	footsteps_player.volume_db = 8.0
+	add_child(footsteps_player)
 	camera.zoom = normal_zoom
 	setup_possession_light()
 	current_move_speed = speed
@@ -108,6 +118,14 @@ func _physics_process(delta):
 		move_and_slide()
 	if direction != Vector2.ZERO:
 		last_move_direction = direction.normalized()
+	if not possessing and not is_dashing and not base_player_dead:
+		if direction != Vector2.ZERO:
+			if not footsteps_player.playing:
+				footsteps_player.play()
+		else:
+			footsteps_player.stop()
+	else:
+		footsteps_player.stop()
 	if possessing and controlled_body != null:
 		var body_sprite: AnimatedSprite2D = controlled_body.get_node("AnimatedSprite2D")
 		if not controlled_body.reversing_death:
@@ -137,6 +155,8 @@ func start_dash():
 	afterimages_created = 0
 	afterimage_timer = 0.0
 	dash_direction = last_move_direction
+	footsteps_player.stop()
+	AudioManager.play_sfx_2d(PLAYER_DASH_SFX, global_position)
 	if possessing and is_instance_valid(controlled_body) and controlled_body is EnemyAI:
 		controlled_body.grant_dash_invincibility(dash_duration)
 	if possessing and controlled_body != null:
@@ -337,6 +357,7 @@ func take_damage(_amount: float = 1.0, _source: Node = null) -> void:
 
 func _die_as_base_player() -> void:
 	velocity = Vector2.ZERO
+	footsteps_player.stop()
 	is_dashing = false
 	dash_timer = 0.0
 	transfer_active = false
