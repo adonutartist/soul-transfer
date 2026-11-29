@@ -10,6 +10,7 @@ signal dialogue_choice_made(choice: String)
 @onready var gate_sprite: AnimatedSprite2D = $Map/Sprite2D
 
 const BOSS_BULLET := preload("res://scenes/BossBullet.tscn")
+const DOOR_OPEN_SFX := preload("res://assets/Audio/sfx_door_opens.ogg")
 
 var remaining_enemies := 0
 var door_opening := false
@@ -69,6 +70,7 @@ func _open_door() -> void:
 	if door_opening:
 		return
 	door_opening = true
+	AudioManager.play_sfx_2d(DOOR_OPEN_SFX, door.global_position)
 	door.play("default")
 
 func _on_door_animation_finished() -> void:

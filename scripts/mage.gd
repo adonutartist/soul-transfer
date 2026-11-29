@@ -18,6 +18,9 @@ var attack_sequence: int = 0
 var just_possessed := false
 var soul_transfer_active := false
 
+const ELECTRIC_CAST_SFX := preload("res://assets/Audio/sfx_mage_electric_cast.ogg")
+const FIRE_CAST_SFX := preload("res://assets/Audio/sfx_mage_fire_cast.ogg")
+
 signal selected
 
 func _ready():
@@ -204,6 +207,7 @@ func attack_right(target_position: Vector2 = Vector2.INF):
 		await get_tree().process_frame
 		if sequence != attack_sequence or is_dead:
 			return
+	AudioManager.play_sfx_2d(ELECTRIC_CAST_SFX, global_position)
 	var orb_count := 1 + int(SoulManager.get_upgrade_total("Mage", "AdditionalLightningBalls"))
 	var damage_multiplier := 1.0 + SoulManager.get_upgrade_total("Mage", "MageDamageBoost")
 	var orb_multiplier := SoulManager.get_upgrade_total("Mage", "ElectricOrbSpeedAndAOE")
@@ -253,6 +257,7 @@ func attack_left(target_position: Vector2 = Vector2.INF):
 		var angle := (TAU / fireball_count) * i
 		fireball.global_position = global_position + Vector2(cos(angle), sin(angle)) * circle_radius
 		fireballs.append(fireball)
+		AudioManager.play_sfx_2d(FIRE_CAST_SFX, global_position)
 		await get_tree().create_timer(0.08).timeout
 		if sequence != attack_sequence or is_dead:
 			return
@@ -260,6 +265,7 @@ func attack_left(target_position: Vector2 = Vector2.INF):
 		await get_tree().process_frame
 		if sequence != attack_sequence or is_dead:
 			return
+	AudioManager.play_sfx_2d(FIRE_CAST_SFX, global_position)
 	for fireball in fireballs:
 		if is_instance_valid(fireball):
 			var random_angle := deg_to_rad(randf_range(-0.5, 0.5))

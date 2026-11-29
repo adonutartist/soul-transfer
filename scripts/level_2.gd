@@ -10,6 +10,8 @@ var remaining_enemies: int = 0
 var door_opening: bool = false
 var level_unlocked: bool = false
 
+const DOOR_OPEN_SFX := preload("res://assets/Audio/sfx_door_opens.ogg")
+
 func _ready() -> void:
 	door.stop()
 	door.frame = 0
@@ -36,6 +38,7 @@ func _open_door() -> void:
 	if door_opening:
 		return
 	door_opening = true
+	AudioManager.play_sfx_2d(DOOR_OPEN_SFX, door.global_position)
 	door.play("default")
 
 func _on_door_animation_finished() -> void:

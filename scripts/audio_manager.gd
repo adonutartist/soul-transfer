@@ -74,6 +74,7 @@ func play_sfx_2d(stream: AudioStream, world_position: Vector2) -> void:
 		return
 	var player := AudioStreamPlayer2D.new()
 	player.stream = stream
+	player.process_mode = Node.PROCESS_MODE_ALWAYS
 	player.bus = SFX_BUS
 	player.volume_db = 8.0
 	player.global_position = world_position

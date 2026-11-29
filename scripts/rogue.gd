@@ -34,6 +34,9 @@ var _base_speed: float
 var _base_possessed_move_speed: float
 var _base_dash_distance: float
 
+const ROGUE_DASH_SFX := preload("res://assets/Audio/sfx_assasin_jump.ogg")
+const ROGUE_POISON_SFX := preload("res://assets/Audio/sfx_assasin_bomb_trow.ogg")
+
 signal selected
 
 func _ready() -> void:
@@ -236,6 +239,7 @@ func dash_slash(target_position: Vector2 = Vector2.ZERO) -> void:
 	attack_shape.position.x = absf(attack_shape.position.x) * facing
 	sprite.visible = false
 	slash_sprite.visible = true
+	AudioManager.play_sfx_2d(ROGUE_DASH_SFX, global_position)
 	slash_sprite.play("dash_slash")
 	attack_area.monitoring = true
 	if is_possessed:
@@ -289,6 +293,7 @@ func throw_poison(target_position: Vector2 = Vector2.ZERO) -> void:
 		if not is_inside_tree() or sequence != action_sequence or is_dead:
 			return
 		await get_tree().process_frame
+	AudioManager.play_sfx_2d(ROGUE_POISON_SFX, global_position)
 	var vial := poison_vial_scene.instantiate()
 	get_parent().add_child(vial)
 	vial.launch(global_position, target_position, self)

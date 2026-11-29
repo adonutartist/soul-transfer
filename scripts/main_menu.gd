@@ -10,6 +10,7 @@ extends Control
 const BUTTON_BORDER_ATLAS: Texture2D = preload("res://assets/Sprites&Tiles/Border All 10.png")
 const BUTTON_BORDER_REGION := Rect2(448, 0, 64, 64)
 const BUTTON_CORNER_SIZE := 16
+const BUTTON_SFX := preload("res://assets/Audio/select_001.ogg")
 
 var flashlight_uv := Vector2(0.5, 0.5)
 var transition_fade: ColorRect
@@ -30,6 +31,7 @@ func _ready() -> void:
 	_create_transition_fade()
 
 func _on_play_pressed() -> void:
+	AudioManager.play_sfx_2d(BUTTON_SFX, Vector2.ZERO)
 	if transitioning:
 		return
 	transitioning = true
@@ -46,6 +48,7 @@ func _on_play_pressed() -> void:
 		play_button.disabled = false
 
 func _on_quit_pressed() -> void:
+	AudioManager.play_sfx_2d(BUTTON_SFX, Vector2.ZERO)
 	get_tree().quit()
 
 func _on_music_slider_changed(value: float) -> void:

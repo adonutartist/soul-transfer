@@ -1,6 +1,8 @@
 extends TankAI
 const HIT_SPEED_BOOST_MULTIPLIER := 1.3
 const HIT_SPEED_BOOST_DURATION := 3.0
+const AXE_THROW_SFX := preload("res://assets/Audio/sfx_skeleton_axe_trow.ogg")
+const ICE_SMASH_SFX := preload("res://assets/Audio/sfx_skeleton_ice_attack.ogg")
 
 @export var is_possessable := true
 @export var ice_smash_cooldown: float = 10.0
@@ -201,6 +203,7 @@ func start_ice_smash(target_position: Vector2 = Vector2.ZERO) -> void:
 	await get_tree().create_timer(0.333).timeout
 	if not is_inside_tree() or is_dead:
 		return
+	AudioManager.play_sfx_2d(ICE_SMASH_SFX, global_position)
 	var smash = ice_smash_scene.instantiate()
 	smash.range_multiplier = (1.0 + SoulManager.get_upgrade_total("Tank", "IceSmashRange"))
 	get_parent().add_child(smash)
@@ -240,6 +243,7 @@ func throw_axe_at(target_position: Vector2) -> void:
 		if axes.size() >= total_axes:
 			break
 		axes.append(extra_axe)
+	AudioManager.play_sfx_2d(AXE_THROW_SFX, global_position)
 	var base_direction := (target_position - global_position).normalized()
 	var throw_distance := global_position.distance_to(target_position)
 	var spread := deg_to_rad(12.0)

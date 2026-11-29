@@ -29,9 +29,16 @@ var transitioning: bool = false
 var forced_warp_excluded_body: EnemyAI = null
 var base_player_dead := false
 var footsteps_player: AudioStreamPlayer2D
+var waiting_body_player: AudioStreamPlayer
+var waiting_body_tween: Tween
+var waiting_body_audio_active := false
 
 const PLAYER_STEPS := preload("res://assets/Audio/sfx_player_steps.ogg")
 const PLAYER_DASH_SFX := preload("res://assets/Audio/sfx_player_dash.ogg")
+const SKELETON_STEPS := preload("res://assets/Audio/sfx_skeleton_walk.ogg")
+const WAITING_BODY_SFX := preload("res://assets/Audio/sfx_waiting_body_loop.ogg")
+const EXIT_BODY_SFX := preload("res://assets/Audio/sfx_exit_body.ogg")
+const ENTER_BODY_SFX := preload("res://assets/Audio/sfx_enter_body.ogg")
 
 func _ready():
 	add_to_group("player")
@@ -43,6 +50,12 @@ func _ready():
 	footsteps_player.bus = "SFX"
 	footsteps_player.volume_db = 8.0
 	add_child(footsteps_player)
+	waiting_body_player = AudioStreamPlayer.new()
+	waiting_body_player.stream = WAITING_BODY_SFX
+	waiting_body_player.stream.loop = true
+	waiting_body_player.bus = "SFX"
+	waiting_body_player.volume_db = -20.0
+	add_child(waiting_body_player)
 	camera.zoom = normal_zoom
 	setup_possession_light()
 	current_move_speed = speed
@@ -70,6 +83,23 @@ func _physics_process(delta):
 		_update_warp_targets()
 		if is_instance_valid(possession_hud):
 			possession_hud.set_warp_progress(warp_area.warp_timer, warp_area.warp_duration)
+	if transfer_active and warp_area.warp_active:
+		if not waiting_body_player.playing:
+			waiting_body_player.play()
+		if waiting_body_audio_active == false:
+			waiting_body_audio_active = true
+			if waiting_body_tween and waiting_body_tween.is_valid():
+				waiting_body_tween.kill()
+			waiting_body_tween = create_tween()
+			waiting_body_tween.tween_property(waiting_body_player, "volume_db", 8.0, 0.7)
+	else:
+		if waiting_body_audio_active:
+			waiting_body_audio_active = false
+			if waiting_body_tween and waiting_body_tween.is_valid():
+				waiting_body_tween.kill()
+			waiting_body_tween = create_tween()
+			waiting_body_tween.tween_property(waiting_body_player, "volume_db", -40.0, 0.45)
+			waiting_body_tween.tween_callback(waiting_body_player.stop)
 	if base_player_dead:
 		velocity = Vector2.ZERO
 		return
@@ -118,7 +148,7 @@ func _physics_process(delta):
 		move_and_slide()
 	if direction != Vector2.ZERO:
 		last_move_direction = direction.normalized()
-	if not possessing and not is_dashing and not base_player_dead:
+	if not is_dashing and not base_player_dead:
 		if direction != Vector2.ZERO:
 			if not footsteps_player.playing:
 				footsteps_player.play()
@@ -206,11 +236,13 @@ func possess_mage(mage):
 		body.soul_line_particles.visible = false
 	var previous_body := controlled_body
 	if is_instance_valid(previous_body):
+		AudioManager.play_sfx_2d(EXIT_BODY_SFX, previous_body.global_position)
 		previous_body.on_released()
 		previous_body.attacking = false
 		previous_body.queue_free()
 	base_player_dead = false
 	possessing = true
+	footsteps_player.stream = PLAYER_STEPS if mage.name.to_lower().contains("rogue") else SKELETON_STEPS
 	controlled_body = mage
 	if mage is EnemyAI:
 		current_move_speed = mage.possessed_move_speed
@@ -220,6 +252,7 @@ func possess_mage(mage):
 	sprite.visible = false
 	$Shadow.visible = false
 	$CollisionShape2D.set_deferred("disabled", true)
+	AudioManager.play_sfx_2d(ENTER_BODY_SFX, mage.global_position)
 	mage.on_possessed()
 	set_possessed_collision(mage, true)
 	mage.can_be_selected = false
@@ -249,6 +282,8 @@ func _on_controlled_body_died(body: EnemyAI) -> void:
 	body.delete_after_death_animation = true
 	var death_position := body.global_position
 	possessing = false
+	footsteps_player.stop()
+	footsteps_player.stream = PLAYER_STEPS
 	controlled_body = null
 	current_move_speed = speed
 	current_dash_distance = dash_distance
@@ -310,6 +345,9 @@ func end_possession_for_level_transition() -> void:
 		controlled_body.on_released()
 		controlled_body.queue_free()
 	possessing = false
+	footsteps_player.stop()
+	waiting_body_player.stop()
+	footsteps_player.stream = PLAYER_STEPS
 	controlled_body = null
 	current_move_speed = speed
 	current_dash_distance = dash_distance
@@ -358,6 +396,7 @@ func take_damage(_amount: float = 1.0, _source: Node = null) -> void:
 func _die_as_base_player() -> void:
 	velocity = Vector2.ZERO
 	footsteps_player.stop()
+	waiting_body_player.stop()
 	is_dashing = false
 	dash_timer = 0.0
 	transfer_active = false

@@ -11,6 +11,8 @@ const CORPSE_Z_INDEX := -1
 const POISON_TICK_INTERVAL := 1.0
 const ICE_SLOW_DOT_INTERVAL := 1.0
 const ICE_SLOW_DOT_DAMAGE := 0.5
+const ENEMY_WALK_SFX := preload("res://assets/Audio/sfx_skeleton_walk.ogg")
+const PLAYER_WALK_SFX := preload("res://assets/Audio/sfx_player_steps.ogg")
 
 @export_group("Lifecycle")
 
@@ -62,6 +64,7 @@ var _poison_timer := 0.0
 var _poison_tick_timer := 0.0
 var _poison_damage_per_tick := 0.5
 var delete_after_death_animation := false
+var footsteps_player: AudioStreamPlayer2D
 
 @onready var agent: NavigationAgent2D = $NavigationAgent2D
 @onready var detector: Area2D = $PlayerDetector
@@ -77,6 +80,12 @@ func _ready() -> void:
 	shape_node.shape = circle
 	agent.target_desired_distance = stopping_distance * PX
 	add_to_group("enemies")
+	if self is MageAI or self is TankAI or self is RogueAI:
+		footsteps_player = AudioStreamPlayer2D.new()
+		footsteps_player.stream = PLAYER_WALK_SFX if self is RogueAI else ENEMY_WALK_SFX
+		footsteps_player.stream.loop = true
+		footsteps_player.bus = "SFX"
+		add_child(footsteps_player)
 	z_index = CORPSE_Z_INDEX if dead_on_start else ACTIVE_Z_INDEX
 	health = max_health
 	_setup_health_bar()
@@ -88,6 +97,11 @@ func _physics_process(delta: float) -> void:
 	_tick_cooldowns(delta)
 	_tick_ice_slow(delta)
 	_tick_poison(delta)
+	if footsteps_player != null:
+		if is_dead or is_possessed or casting or bool(get("attacking")) or movement_dir.length_squared() <= 0.01:
+			footsteps_player.stop()
+		elif not footsteps_player.playing:
+			footsteps_player.play()
 	if invincibility_timer > 0.0:
 		invincibility_timer = maxf(0.0, invincibility_timer - delta)
 	if is_dead or is_possessed or is_in_group("player"):

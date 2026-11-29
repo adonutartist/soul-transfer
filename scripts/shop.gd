@@ -1,5 +1,6 @@
 extends Node2D
 const SKILL_TREE_SCENE: PackedScene = preload("res://scenes/SkillTree.tscn")
+const DOOR_OPEN_SFX := preload("res://assets/Audio/sfx_door_opens.ogg")
 
 @onready var interaction_area: Area2D = $Sprite2D/InteractionArea
 @onready var shop_door: AnimatedSprite2D = $Map/Sprite2D
@@ -67,6 +68,7 @@ func _on_body_exited(body: Node2D) -> void:
 func open_skill_tree() -> void:
 	if not player_in_range or SoulManager.souls <= 0 or door_opened:
 		return
+	AudioManager.play_sfx_2d(preload("res://assets/Audio/sfx_merchant_interaction.ogg"), $Sprite2D.global_position)
 	skill_tree.visible = true
 	if is_instance_valid(player_controller):
 		player_controller.transitioning = true
@@ -83,6 +85,7 @@ func _open_shop_door() -> void:
 	if door_opened:
 		return
 	door_opened = true
+	AudioManager.play_sfx_2d(DOOR_OPEN_SFX, shop_door.global_position)
 	shop_door.play("default")
 
 func _on_door_animation_finished() -> void:

@@ -12,6 +12,8 @@ var owner_was_possessed: bool = false
 @onready var hit_detector: Area2D = $HitDetector
 @onready var hit_shape: CollisionShape2D = $HitDetector/CollisionShape2D
 
+const AXE_HIT_SFX := preload("res://assets/Audio/sfx_axe_in_wall.ogg")
+
 func _ready() -> void:
 	tank_parent = get_parent() as Node2D
 	visible = false
@@ -77,6 +79,7 @@ func _impact() -> void:
 	set_physics_process(false)
 	hit_detector.monitoring = false
 	hit_shape.set_deferred("disabled", true)
+	AudioManager.play_sfx_2d(AXE_HIT_SFX, global_position)
 	play("axe_hit_ground")
 
 func _on_animation_finished() -> void:

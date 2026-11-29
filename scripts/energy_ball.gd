@@ -12,6 +12,8 @@ var ground_layer: TileMapLayer
 var ground_wall_layer: TileMapLayer
 var owner_instance_id: int = 0
 
+const ELECTRIC_HIT_SFX := preload("res://assets/Audio/sfx_mage_electric_cast_HIT.ogg")
+
 func _ready() -> void:
 	ground_layer = get_tree().current_scene.find_child("Ground", true, false) as TileMapLayer
 	ground_wall_layer = get_tree().current_scene.find_child("GroundWall", true, false) as TileMapLayer
@@ -56,6 +58,7 @@ func _impact() -> void:
 	if impacted:
 		return
 	impacted = true
+	AudioManager.play_sfx_2d(ELECTRIC_HIT_SFX, global_position)
 	set_physics_process(false)
 	monitoring = false
 	$CollisionShape2D.set_deferred("disabled", true)

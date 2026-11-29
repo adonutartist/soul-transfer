@@ -21,6 +21,7 @@ const ORIGINAL_MODULATE := "environment_original_modulate"
 const MENU_BORDER_ATLAS: Texture2D = preload("res://assets/Sprites&Tiles/Border All 10.png")
 const MENU_BORDER_REGION := Rect2(448, 0, 64, 64)
 const MENU_CORNER_SIZE := 16
+const BUTTON_SFX := preload("res://assets/Audio/select_001.ogg")
 
 var current_level: Node2D
 var transition_in_progress := false
@@ -242,9 +243,11 @@ func _create_pause_menu() -> void:
 	pause_title.add_theme_color_override("font_color", Color(0.92, 0.88, 1.0))
 	content.add_child(pause_title)
 	resume_button = _create_pause_button("RESUME")
+	resume_button.pressed.connect(_play_pause_button_sfx)
 	resume_button.pressed.connect(_resume_game)
 	content.add_child(resume_button)
 	quit_button = _create_pause_button("QUIT TO MENU")
+	quit_button.pressed.connect(_play_pause_button_sfx)
 	quit_button.pressed.connect(_on_pause_quit_pressed)
 	content.add_child(quit_button)
 	music_slider = _create_pause_slider(content, "MUSIC")
@@ -383,6 +386,7 @@ func _on_pause_quit_pressed() -> void:
 		quit_button.custom_minimum_size.y = 72
 		_update_pause_panel_size()
 		return
+	await get_tree().create_timer(0.2, true, false, true).timeout
 	fade.color = Color.BLACK
 	fade.color.a = 0.0
 	var fade_out := create_tween()
@@ -402,3 +406,6 @@ func _update_pause_panel_size() -> void:
 	var panel_height := maxf(350.0, content_height + 48.0)
 	pause_panel.custom_minimum_size = Vector2(430, panel_height)
 	pause_panel.size = Vector2(430, panel_height)
+
+func _play_pause_button_sfx() -> void:
+	AudioManager.play_sfx_2d(BUTTON_SFX, get_viewport().get_camera_2d().global_position)
