@@ -3811,7 +3811,6 @@ z_index = 5
 [node name="MageD" parent="Enemies" unique_id=1204145115 instance=ExtResource("6_r4d8x")]
 y_sort_enabled = true
 position = Vector2(-57, -205)
-max_health = 40.0
 dead_on_start = true
 
 [node name="MageD2" parent="Enemies" unique_id=2024927748 instance=ExtResource("6_r4d8x")]

@@ -3864,9 +3864,6 @@ dead_on_start = true
 
 [node name="RogueD2" parent="Enemies" unique_id=896163412 instance=ExtResource("8_vj534")]
 position = Vector2(92, -106)
-dash_cooldown = 1.0
-poison_cooldown = 1.0
-max_health = 40.0
 dead_on_start = true
 
 [node name="MageA" parent="Enemies" unique_id=1061420389 node_paths=PackedStringArray("patrol_points") instance=ExtResource("6_rtsaj")]

@@ -20,6 +20,8 @@ func _ready() -> void:
 	quit_button.pressed.connect(_on_quit_pressed)
 	_add_button_border(play_button)
 	_add_button_border(quit_button)
+	music_slider.value = AudioManager.music_volume
+	sfx_slider.value = AudioManager.sfx_volume
 	music_slider.value_changed.connect(_on_music_slider_changed)
 	sfx_slider.value_changed.connect(_on_sfx_slider_changed)
 	_update_music_value(music_slider.value)
@@ -46,9 +48,11 @@ func _on_quit_pressed() -> void:
 	get_tree().quit()
 
 func _on_music_slider_changed(value: float) -> void:
+	AudioManager.set_music_volume(value)
 	_update_music_value(value)
 
 func _on_sfx_slider_changed(value: float) -> void:
+	AudioManager.set_sfx_volume(value)
 	_update_sfx_value(value)
 
 func _update_music_value(value: float) -> void:

@@ -42,12 +42,7 @@ func _ready() -> void:
 	fade.color = Color.BLACK
 	fade.color.a = 1.0
 	fade.show()
-	var test_scene: PackedScene = load("res://scenes/Level_6.tscn")
-	var test_level: Node2D = test_scene.instantiate() as Node2D
-	add_child(test_level)
-	test_level.z_index = -5
-	$Level1.queue_free()
-	current_level = test_level
+	current_level = $Level1
 	get_tree().node_added.connect(_on_node_added)
 	_apply_recursive(self)
 	var fade_in := create_tween()
@@ -290,6 +285,7 @@ func _create_pause_button(button_text: String) -> Button:
 	button.move_child(frame, 0)
 	return button
 
+
 func _create_pause_slider(parent: VBoxContainer, slider_title: String) -> HSlider:
 	var row := HBoxContainer.new()
 	row.custom_minimum_size = Vector2(0, 28)
@@ -304,17 +300,27 @@ func _create_pause_slider(parent: VBoxContainer, slider_title: String) -> HSlide
 	var slider := HSlider.new()
 	slider.min_value = 0
 	slider.max_value = 100
-	slider.value = 80
 	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if slider_title == "MUSIC":
+		slider.value = AudioManager.music_volume
+	else:
+		slider.value = AudioManager.sfx_volume
 	row.add_child(slider)
 	var value_label := Label.new()
-	value_label.text = "80%"
+	value_label.text = str(int(slider.value)) + "%"
 	value_label.add_theme_color_override("font_color", Color(1.0, 0.82, 0.48))
 	value_label.custom_minimum_size = Vector2(42, 0)
 	value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	value_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	row.add_child(value_label)
-	slider.value_changed.connect(func(value: float) -> void: value_label.text = str(int(value)) + "%")
+	slider.value_changed.connect(
+		func(value: float) -> void:
+			value_label.text = str(int(value)) + "%"
+			if slider_title == "MUSIC":
+				AudioManager.set_music_volume(value)
+			else:
+				AudioManager.set_sfx_volume(value)
+	)
 	return slider
 
 func _is_level_6_pause_mode() -> bool:
@@ -345,6 +351,8 @@ func _open_pause_menu() -> void:
 		quit_button.add_theme_color_override("font_hover_color", Color(0.92, 0.88, 1.0))
 	quit_button.custom_minimum_size.y = 48
 	_update_pause_panel_size()
+	music_slider.value = AudioManager.music_volume
+	sfx_slider.value = AudioManager.sfx_volume
 	pause_canvas.visible = true
 	get_tree().paused = true
 

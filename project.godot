@@ -19,6 +19,7 @@ config/icon="res://icon.svg"
 
 IceFrames="*uid://cx3wrc2flsnbo"
 SoulManager="*uid://bd2bbqjt672i2"
+AudioManager="*uid://ca6hqg0u15tmq"
 
 [display]
 
