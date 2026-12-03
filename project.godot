@@ -13,7 +13,10 @@ config_version=5
 config/name="Can't Kill Me Lad :]"
 run/main_scene="uid://bfs23u6xyhv4m"
 config/features=PackedStringArray("4.7", "GL Compatibility")
-config/icon="res://icon.svg"
+boot_splash/bg_color=Color(1.1070073e-06, 0.43023473, 0.527082, 1)
+boot_splash/image="uid://b86mflm508ac2"
+config/icon="uid://dfpbr3h7xit6o"
+boot_splash/minimum_display_time=10000
 
 [autoload]
 

@@ -71,6 +71,9 @@ func _physics_process(delta):
 	dash_cooldown_timer = maxf(0.0, dash_cooldown_timer - delta)
 	if transitioning:
 		velocity = Vector2.ZERO
+		footsteps_player.stop()
+		if not possessing and not base_player_dead:
+			sprite.play("idle")
 		if possessing and is_instance_valid(controlled_body):
 			controlled_body.velocity = Vector2.ZERO
 		return

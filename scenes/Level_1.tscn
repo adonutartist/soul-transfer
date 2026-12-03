@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" uid="uid://ciky4gfhbivce" path="res://assets/Sprites&Tiles/atlas-props-old prison.png" id="4_wknwv"]
 [ext_resource type="Texture2D" uid="uid://d2forb4dfybya" path="res://assets/Sprites&Tiles/Prison Gate-with wall-18 frames-no-background.png" id="5_fxqaj"]
 [ext_resource type="PackedScene" uid="uid://de2ew0toofreg" path="res://scenes/Mage.tscn" id="6_bmqp6"]
+[ext_resource type="Texture2D" uid="uid://b1xdqsxqxswtd" path="res://assets/Sprites&Tiles/pause tutorial.png" id="6_crfhr"]
 [ext_resource type="PackedScene" uid="uid://wtcyb0tpj1sy" path="res://scenes/Tank.tscn" id="7_f63rn"]
 [ext_resource type="PackedScene" uid="uid://7lqqkosx8um1" path="res://effects/AtmosphereFX.tscn" id="10_rp28y"]
 
@@ -3702,6 +3703,12 @@ tile_set = SubResource("TileSet_txj4k")
 modulate = Color(1, 0.81960785, 0.6627451, 0.07058824)
 tile_map_data = PackedByteArray("AAAAAAUAAQAAAAAAAAAAAAYAAQAAAAEAAAABAAUAAQABAAAAAAABAAYAAQABAAEAAAAMAAQAAQACAAEAAAANAAMAAQADAAAAAAANAAQAAQADAAEAAAAHAAUAAQAEAAAAAAAHAAYAAQAEAAEAAAAIAAUAAQAFAAAAAAAIAAYAAQAFAAEAAAAJAAUAAQAGAAAAAAAJAAYAAQAGAAEAAAA=")
 tile_set = SubResource("TileSet_4ffog")
+
+[node name="Sprite2D2" type="Sprite2D" parent="Map" unique_id=1073794962]
+modulate = Color(1, 0.81960785, 0.6627451, 0.07058824)
+position = Vector2(430.99997, -582)
+scale = Vector2(1.3333333, 1.3333334)
+texture = ExtResource("6_crfhr")
 
 [node name="Props" type="TileMapLayer" parent="Map" unique_id=1309449717]
 tile_map_data = PackedByteArray("AAAOAAYAAAAvAAMAAAAOAAcAAAAvAAQAAAANAAYAAAAtAAMAAAANAAcAAAAtAAQAAAAPAPv/AAAGAAMAAAAOAPH/AAADAA0AAAAPAPH/AAAEAA0AAAAMAOr/AAAdAAUAAAAMAOv/AAAdAAYAAAAAAN3/AAARAAsAAAAAAN7/AAARAAwAAAAAAN//AAARAA0AAAABAN3/AAASAAsAAAABAN7/AAASAAwAAAABAN//AAASAA0AAAACAN3/AAATAAsAAAACAN7/AAATAAwAAAACAN//AAATAA0AAAAYAN3/AAARAAUAAAAZAN3/AAASAAUAAAAZAN7/AAASAAYAAAAaAN3/AAATAAUAAAAaAN7/AAATAAYAAAAbAN3/AAAUAAUAAAAYAOL/AAABAAYAAAAZAOL/AAACAAYAAAAaAOH/AAAeAAEAAAAaAOL/AAAeAAIAAAAaAOP/AAAeAAMAAAAbAOP/AAALAAUAAAAYAOr/AAA5AAwAAAAYAOv/AAA5AA0AAAAZAOv/AAAFAAUAAAACAOv/AAAeAAQAAAABAOz/AAAEAAwAAAACAOz/AAAFAAwAAAACAOP/AAACAAoAAAADAOP/AAADAAoAAAA=")

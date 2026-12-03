@@ -27,6 +27,7 @@ var gate_interaction_armed := true
 var dialogue_choice := ""
 var ending_file_creation_started := false
 var ending_file_created := false
+var boss_attack_cycle := 0
 
 @export var gate_activation_range: float = 600.0
 @export var shopkeeper_arrival_offset := Vector2(0, 350)
@@ -588,17 +589,23 @@ func _play_final_figure_fireball_attack(player: Node2D) -> void:
 	while is_instance_valid(player) \
 	and is_instance_valid(final_figure) \
 	and final_figure.visible:
-		await _bullet_fan(player, 11, 100.0, 200.0)
-		await get_tree().create_timer(1.0).timeout
+		boss_attack_cycle += 1
+		var speed_multiplier := 1.0 + (boss_attack_cycle * 0.12)
+		var attack_delay := maxf(0.15, 1.0 - boss_attack_cycle * 0.07)
+		var cycle_delay := maxf(0.15, 1.5 - boss_attack_cycle * 0.10)
+		await _bullet_fan(player, 11, 100.0, 200.0 * speed_multiplier)
+		await get_tree().create_timer(attack_delay).timeout
+		if not is_instance_valid(player):
+			return
 		AudioManager.play_sfx_2d(FIRE_CAST_SFX, final_figure.global_position)
 		var count := 18
 		for i in range(count):
 			var angle := TAU * float(i) / float(count)
 			_spawn_boss_bullet(
 				Vector2.from_angle(angle),
-				190.0
+				190.0 * speed_multiplier
 			)
-		await get_tree().create_timer(1.5).timeout
+		await get_tree().create_timer(cycle_delay).timeout
 
 func _bullet_fan(player: Node2D, count: int, spread_degrees: float, speed: float) -> void:
 	if not is_instance_valid(player):

@@ -3805,6 +3805,12 @@ position = Vector2(-322, -992)
 [node name="RA20" type="Marker2D" parent="PatrolPoints" unique_id=1746483549]
 position = Vector2(-401, -1062)
 
+[node name="RA21" type="Marker2D" parent="PatrolPoints" unique_id=1644680367]
+position = Vector2(-253, -640)
+
+[node name="RA22" type="Marker2D" parent="PatrolPoints" unique_id=1868315856]
+position = Vector2(19, -641)
+
 [node name="Enemies" type="Node2D" parent="." unique_id=1817464998]
 z_index = 5
 
@@ -3832,6 +3838,7 @@ position = Vector2(193, -910)
 dead_on_start = true
 
 [node name="TankD3" parent="Enemies" unique_id=654832571 instance=ExtResource("7_knkq4")]
+visible = false
 position = Vector2(-321, -1043)
 dead_on_start = true
 
@@ -3843,11 +3850,15 @@ patrol_points = [NodePath("../../PatrolPoints/TA"), NodePath("../../PatrolPoints
 position = Vector2(-267, -570)
 patrol_points = [NodePath("../../PatrolPoints/RA"), NodePath("../../PatrolPoints/RA2"), NodePath("../../PatrolPoints/RA3"), NodePath("../../PatrolPoints/RA4")]
 
+[node name="RogueA6" parent="Enemies" unique_id=240379131 node_paths=PackedStringArray("patrol_points") instance=ExtResource("8_a5dd4")]
+position = Vector2(-384, -604)
+patrol_points = [NodePath("../../PatrolPoints/RA21"), NodePath("../../PatrolPoints/RA22")]
+
 [node name="RogueA2" parent="Enemies" unique_id=739586178 node_paths=PackedStringArray("patrol_points") instance=ExtResource("8_a5dd4")]
 position = Vector2(409, -643)
 patrol_points = [NodePath("../../PatrolPoints/RA5"), NodePath("../../PatrolPoints/RA6"), NodePath("../../PatrolPoints/RA7"), NodePath("../../PatrolPoints/RA8"), NodePath("../../PatrolPoints/RA9"), NodePath("../../PatrolPoints/RA10"), NodePath("../../PatrolPoints/RA11"), NodePath("../../PatrolPoints/RA12")]
 
-[node name="RogueA3" parent="Enemies" unique_id=240379131 node_paths=PackedStringArray("patrol_points") instance=ExtResource("8_a5dd4")]
+[node name="RogueA3" parent="Enemies" unique_id=414206502 node_paths=PackedStringArray("patrol_points") instance=ExtResource("8_a5dd4")]
 position = Vector2(335, -1174)
 patrol_points = [NodePath("../../PatrolPoints/RA13"), NodePath("../../PatrolPoints/RA14"), NodePath("../../PatrolPoints/RA15"), NodePath("../../PatrolPoints/RA16")]
 

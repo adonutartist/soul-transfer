@@ -3819,6 +3819,12 @@ position = Vector2(689, -413)
 [node name="MA12" type="Marker2D" parent="PatrolPoints" unique_id=420657802]
 position = Vector2(626, -352)
 
+[node name="MA15" type="Marker2D" parent="PatrolPoints" unique_id=830971558]
+position = Vector2(264, -338)
+
+[node name="MA16" type="Marker2D" parent="PatrolPoints" unique_id=1130066219]
+position = Vector2(150, -380)
+
 [node name="MA13" type="Marker2D" parent="PatrolPoints" unique_id=732607125]
 position = Vector2(581, -460)
 
@@ -3875,6 +3881,11 @@ patrol_points = [NodePath("../../PatrolPoints/MA"), NodePath("../../PatrolPoints
 y_sort_enabled = true
 position = Vector2(299, -887)
 patrol_points = [NodePath("../../PatrolPoints/MA7"), NodePath("../../PatrolPoints/MA8"), NodePath("../../PatrolPoints/MA9"), NodePath("../../PatrolPoints/MA10"), NodePath("../../PatrolPoints/MA11"), NodePath("../../PatrolPoints/MA12"), NodePath("../../PatrolPoints/MA13"), NodePath("../../PatrolPoints/MA14")]
+
+[node name="MageA3" parent="Enemies" unique_id=10508168 node_paths=PackedStringArray("patrol_points") instance=ExtResource("6_rtsaj")]
+y_sort_enabled = true
+position = Vector2(289, -542)
+patrol_points = [NodePath("../../PatrolPoints/MA15"), NodePath("../../PatrolPoints/MA16")]
 
 [node name="ExitTrigger" type="Area2D" parent="." unique_id=255540002]
 position = Vector2(16, -1220)

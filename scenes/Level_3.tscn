@@ -3743,6 +3743,12 @@ position = Vector2(59, -56)
 [node name="TA3" type="Marker2D" parent="PatrolPoints" unique_id=83264305]
 position = Vector2(290, -34)
 
+[node name="TA6" type="Marker2D" parent="PatrolPoints" unique_id=986577265]
+position = Vector2(-154, -968)
+
+[node name="TA7" type="Marker2D" parent="PatrolPoints" unique_id=892744856]
+position = Vector2(224, -968)
+
 [node name="RA" type="Marker2D" parent="PatrolPoints" unique_id=1299618697]
 position = Vector2(-175, -636)
 
@@ -3809,6 +3815,7 @@ position = Vector2(7, -94)
 dead_on_start = true
 
 [node name="TankD2" parent="Enemies" unique_id=533128699 instance=ExtResource("7_qihl0")]
+visible = false
 position = Vector2(368, -107)
 dead_on_start = true
 
@@ -3823,6 +3830,10 @@ patrol_points = [NodePath("../../PatrolPoints/TA"), NodePath("../../PatrolPoints
 [node name="TankA2" parent="Enemies" unique_id=875845826 node_paths=PackedStringArray("patrol_points") instance=ExtResource("7_qihl0")]
 position = Vector2(-282, -873)
 patrol_points = [NodePath("../../PatrolPoints/TA4"), NodePath("../../PatrolPoints/TA5")]
+
+[node name="TankA3" parent="Enemies" unique_id=441467323 node_paths=PackedStringArray("patrol_points") instance=ExtResource("7_qihl0")]
+position = Vector2(433, -1004)
+patrol_points = [NodePath("../../PatrolPoints/TA6"), NodePath("../../PatrolPoints/TA7")]
 
 [node name="RogueD" parent="Enemies" unique_id=240379131 instance=ExtResource("8_u8kju")]
 position = Vector2(-395, -479)
