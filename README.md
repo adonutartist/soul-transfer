@@ -13,6 +13,7 @@ Head over to the [Releases](https://github.com/adonutartist/soul-transfer/releas
 **Currently supported platforms:**
 - Windows
 - Linux
+- MacOS (NOT TESTED! some of the features may not work sobbb ;-;)
 
 ## Features
 
